@@ -1,62 +1,62 @@
 # BumpCamM
+Stuart Rankin\
+December 2026
 
+## Summary
 A Swift port of BumpCamG for iOS 26 and macOS 26: a live camera feed, a video or a still image drawn
-as a grid of lit 3D shapes. SwiftUI interface, Metal rendering, no third-party code.
+as a grid of lit 3D shapes. SwiftUI interface, Metal rendering, no third-party code. Ported via Claude.
 
-## Run
+Functionality between the Godot version and this version was preserved as best possible. Some new functionality was added to this version. Graphics are very similar but given the different engines involved, there will be some differences. Performance is roughly equal.
 
-Open `BumpCamM.xcodeproj` and run the `BumpCamM` scheme on My Mac or an iOS device. The iOS
-Simulator has no camera, so it shows the demo pattern, an image or a
-video.
+Metal was used extensively for this version.
 
-## How it works
+Please refer to the [BumpCamG](https://github.com/sjrankin/BumpCamG) README  for information on the general usage and what to expect.
 
-1. The `pixellate` compute kernel averages the source down to one pixel per grid cell.
-2. Instanced vertex shaders read that cell's color, scale the shape and lift it by the chosen
-   channel (brightness, red, green, blue, saturation, colorfulness or hue).
+The user interface for BumpCamM is very different from BumpCamG - BumpCamM makes use of standard macOS and iOS frameworks. BumpCamG uses Godot's built-in framework.
 
-The "None" shape shows the image or video itself, unaltered and fitted to the window.
+### High-Level Delta between BumpCamM and BumpCamG
+1. BumpCamM supports video files (which can be read in via the Finder or dragging and dropping). BumpCamG does not have the functionality.
+2. When playing videos, BumpCamM provides a video player control. Since BumpCamG does not support external video files, the player control is not present. The play control is also not visible during live-views.
+3. The user interface of BumpCamG is perfectly functional but really small. It also doesn't look inviting. BumpCamM uses standard Apple controls/views and is easier to use and maintain.
+4. BumpCamM adds a size option that changes the size of individual nodes depending on criteria selected by the user. So, if the user enables the option and selects "Brightness", bright (as per HSB) nodes will be enlarged (or reduced, depending on another setting).
+5. BumpCamM supports display of pictures/videos without any processing. I'm not sure if this is useful, but here it is.
 
-"Size from" varies each shape's size by one of the same channels, and "Size mode" sets the
-direction. "Reduce" runs from 20% of "Shape size" at a value of 0 to 100% at a value of 1;
-"Enlarge" runs from 100% to 200%, so large shapes overlap their neighbors. In the two wireframes it instead marks each node with a dot
-sized this way. It is an addition to BumpCamG and is saved with the other settings.
+### Targets
+The point of BumpCamM is to have an Apple-native version of BumpCamG. Therefore, this app will not work on anything other than macOS, iOS, and iPadOS (all version 27 or higher).
 
-## Controls
+#### macOS
+BumpCamM works best on macOS - Macintoshes generally are more conducive to heavy-duty graphics processing. On my Mac Mini M2 Pro with 32GB RAM, BumpCamM gets a consistent 60 frames/second most of the time (>95%). Newer systems should match that.
 
-| Action | Mac | iPhone and iPad |
-| --- | --- | --- |
-| Rotate | drag | drag |
-| Move the image | Command-drag, right or middle drag, trackpad scroll | two-finger drag |
-| Zoom | mouse wheel, pinch | pinch |
-| Reset view | double-click, Command-0 | double-tap |
+Video of BumpCamM processing a still image.
 
-On the Mac, `H` shows or hides the controls, Command-O opens an image or video, Command-S saves the
-picture and Command-T starts the tour. Images and videos can also be
-dropped on the picture.
+https://github.com/user-attachments/assets/b116b503-db0f-423b-af29-8817d11bfbdf
 
-## Images and videos
+Video of BumpCamM processing a live view. (The video turns around and looks at itself on the Mac.)
 
-The "Input" menu lists the sources and has "Load Image…" and "Load Video…" (on iOS also "Choose
-from Photos…"). A video plays in a loop, silent until unmuted, and is drawn like the live camera, except that
-"Mirror camera" does not apply to it.
+https://github.com/user-attachments/assets/16534ba3-8fd3-4a31-9ce1-98e695fceb82
 
-While a video is shown, a floating bar at the bottom has play and pause (Space), skip back and
-forward 10 seconds, a scrubber with the elapsed and total time, and mute.
+Video of BumpCamM processing a public domain video.
 
-## Differences from BumpCamG
+https://github.com/user-attachments/assets/55f5cc47-f1a4-4783-bcbe-6bbacb858005
 
-- The tour heads for detail instead of visiting every part of the picture equally: at each turn
-  it tries courses and takes the one with most to see. It also turns a little more tightly.
-- The controls are a native inspector (a sheet on iPhone) with a toolbar button, not an overlay.
-- Videos can be loaded, and iOS can also load from Photos.
-- The last opened image and video are copied into the app's Application Support folder, so they can be
-  restored by the sandboxed app.
+And, because I like it, the Tour mode is still present. Here is Hokusai's Great Wave off Kanagawa toured in 3D. (You can run the Tour mode with live videos and dropped videos, but it can be a little disorienting...)
 
-## Test options
+https://github.com/user-attachments/assets/fa467f00-d810-4457-bd26-4d2656b7c64f
 
-    BumpCamM.app/Contents/MacOS/BumpCamM --image=PATH --shape=Stars --height=Hue --size=Red --size-mode=Enlarge \
-        --columns=96 --mode=Grayscale --invert-height --orbit=20,-15 --delay=2 --shot=out.png [--shot-ui]
+#### iOS/iPadOS
+(I only captured videos on my phone but do not expect an iPad to be slower or worse than what you see here.)
 
-Debug builds on the Mac are not sandboxed, so these paths work. Release builds are sandboxed.
-`--shot-ui` is Mac only.
+BumpCamM works fine on iPhones but the user interface overlaps the view when it is enabled. This is by design and expected given the size constraints involved. I used an iPhone 14 Pro Max for my testing and in relatively simple scenes, got 60 frames/second. More complex scenes drove the frames/second down to 20 momentarily. More recent phones should perform better.
+
+Video of BumpCamM running on an iPhone 14.
+
+https://github.com/user-attachments/assets/0785dcc8-e879-4ff4-91ec-c8ff9c5d932c
+
+
+
+
+
+
+
+
+
