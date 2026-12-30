@@ -27,13 +27,16 @@ The point of BumpCamM is to have an Apple-native version of BumpCamG. Therefore,
 #### macOS
 BumpCamM works best on macOS - Macintoshes generally are more conducive to heavy-duty graphics processing. On my Mac Mini M2 Pro with 32GB RAM, BumpCamM gets a consistent 60 frames/second most of the time (>95%). Newer systems should match that.
 
-Video of BumpCamM processing a still image.\
+Video of BumpCamM processing a still image.
+
 https://github.com/user-attachments/assets/b116b503-db0f-423b-af29-8817d11bfbdf
 
-Video of BumpCamM processing a live view. (The video turns around and looks at itself on the Mac.)\
+Video of BumpCamM processing a live view. (The video turns around and looks at itself on the Mac.)
+
 https://github.com/user-attachments/assets/16534ba3-8fd3-4a31-9ce1-98e695fceb82
 
-Video of BumpCamM processing a public domain video.\
+Video of BumpCamM processing a public domain video.
+
 https://github.com/user-attachments/assets/55f5cc47-f1a4-4783-bcbe-6bbacb858005
 
 #### iOS/iPadOS
@@ -41,7 +44,8 @@ https://github.com/user-attachments/assets/55f5cc47-f1a4-4783-bcbe-6bbacb858005
 
 BumpCamM works fine on iPhones but the user interface overlaps the view when it is enabled. This is by design and expected given the size constraints involved. I used an iPhone 14 Pro Max for my testing and in relatively simple scenes, got 60 frames/second. More complex scenes drove the frames/second down to 20 momentarily. More recent phones should perform better.
 
-Video of BumpCamM running on an iPhone 14.\
+Video of BumpCamM running on an iPhone 14.
+
 https://github.com/user-attachments/assets/0785dcc8-e879-4ff4-91ec-c8ff9c5d932c
 
 
