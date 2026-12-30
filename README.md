@@ -39,6 +39,12 @@ Video of BumpCamM processing a public domain video.
 
 https://github.com/user-attachments/assets/55f5cc47-f1a4-4783-bcbe-6bbacb858005
 
+And, because I like it, the Tour mode is still present. Here is Hokusai's Great Wave off Kanagawa toured in 3D.
+
+https://github.com/user-attachments/assets/fa467f00-d810-4457-bd26-4d2656b7c64f
+
+
+
 #### iOS/iPadOS
 (I only captured videos on my phone but do not expect an iPad to be slower or worse than what you see here.)
 
