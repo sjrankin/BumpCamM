@@ -24,6 +24,10 @@ struct InputMenuItems: View {
         Button("Load Video…", systemImage: "film") {
             model.chooseFile(of: [.movie])
         }
+        #if os(macOS)
+        Button("Screen Capture…", systemImage: "macwindow.on.rectangle",
+               action: model.chooseScreen)
+        #endif
         if let choosePhoto {
             Button("Choose from Photos…", systemImage: "photo.on.rectangle",
                    action: choosePhoto)

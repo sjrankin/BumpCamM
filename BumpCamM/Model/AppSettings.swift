@@ -18,6 +18,8 @@ nonisolated struct AppSettings: Codable, Equatable, Sendable {
     var shadows = true
     var mirror = true
     var flipVertical = false
+    /// Whether a screen capture includes the pointer.
+    var showsPointer = true
     var background = BackgroundColor.black
     var sourceKind = SourceKind.camera
     /// The display name of the last opened image, which is kept in Application Support.

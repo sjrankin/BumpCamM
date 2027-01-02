@@ -1,5 +1,8 @@
 import AVFoundation
 import Observation
+#if os(macOS)
+import ScreenCaptureKit
+#endif
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -13,6 +16,11 @@ final class AppModel {
             guard settings != oldValue else { return }
             renderer.settings = settings
             store.save(settings)
+            #if os(macOS)
+            if settings.showsPointer != oldValue.showsPointer {
+                Task { await screenCapture.setShowsPointer(settings.showsPointer) }
+            }
+            #endif
         }
     }
 
@@ -33,6 +41,8 @@ final class AppModel {
     /// The kinds of file the open dialog accepts.
     private(set) var importTypes: [UTType] = [.image, .movie]
     var showsExporter = false
+    /// True while the list of windows and displays to capture is up.
+    var showsScreenChooser = false
     var exportDocument: ImageExportDocument?
 
     @ObservationIgnored let renderer = Renderer()
@@ -48,6 +58,11 @@ final class AppModel {
     @ObservationIgnored private let videoCache = VideoCache()
     private var video: VideoPlayback?
     @ObservationIgnored private var videoName = ""
+    #if os(macOS)
+    @ObservationIgnored private let screenCapture = ScreenCapture()
+    /// The last thing chosen to capture, kept so that it can be selected again.
+    @ObservationIgnored private var screenSelection: ScreenSelection?
+    #endif
     @ObservationIgnored private var activeCamera: CameraDevice?
     @ObservationIgnored private var cameraTask: Task<Void, Never>?
     @ObservationIgnored private var tourTask: Task<Void, Never>?
@@ -64,6 +79,11 @@ final class AppModel {
         renderer.onFrameRate = { [weak self] rate in
             self?.framesPerSecond = rate
         }
+        #if os(macOS)
+        screenCapture.onStop = { [weak self] error in
+            self?.screenCaptureEnded(error)
+        }
+        #endif
     }
 
     // MARK: Startup
@@ -96,7 +116,8 @@ final class AppModel {
     private func restoreSavedSource() async {
         refreshSources()
         switch settings.sourceKind {
-        case .demo:
+        case .demo, .screen:
+            // A capture is permitted only by choosing it, so it cannot be reopened.
             break
         case .image:
             if let data = cache.load() {
@@ -166,6 +187,11 @@ final class AppModel {
         case .camera(let device):
             settings.sourceKind = .camera
             await startCamera(device)
+        case .screen:
+            #if os(macOS)
+            guard let screenSelection else { return }
+            await show(screenSelection)
+            #endif
         }
     }
 
@@ -186,6 +212,11 @@ final class AppModel {
             list.append(.video(name: videoName))
         }
         list += CameraCapture.devices().map(InputSource.camera)
+        #if os(macOS)
+        if let screenSelection {
+            list.append(.screen(name: screenSelection.name))
+        }
+        #endif
         sources = list
     }
 
@@ -316,6 +347,56 @@ final class AppModel {
         try? Data(contentsOf: url)
     }
 
+    // MARK: Screen capture
+
+    #if os(macOS)
+    /// True while the input is a screen capture. It drives the capture controls.
+    var isCapturingScreen: Bool { selectedSourceID == InputSource.screen(name: "").id }
+
+    /// Presents the list of windows and displays.
+    func chooseScreen() {
+        showsScreenChooser = true
+    }
+
+    /// Ends the capture and forgets what was captured.
+    func stopScreenCapture() async {
+        await stopLiveInput()
+        screenSelection = nil
+        showDemo()
+        settings.sourceKind = .demo
+    }
+
+    /// Streams what was chosen into the renderer.
+    func show(_ selection: ScreenSelection) async {
+        await stopLiveInput()
+        notice = nil
+        screenSelection = selection
+        selectedSourceID = InputSource.screen(name: selection.name).id
+        settings.sourceKind = .screen
+        refreshSources()
+        renderer.show(screen: screenCapture.mailbox)
+        do {
+            try await screenCapture.start(filter: selection.filter, pixelSize: selection.pixelSize,
+                                          showsPointer: settings.showsPointer)
+        } catch {
+            screenSelection = nil
+            showDemo()
+            show(notice: "Could not capture \(selection.name): \(error.localizedDescription)")
+        }
+    }
+
+    /// Returns to the demo when the captured content closes or capture is stopped elsewhere.
+    private func screenCaptureEnded(_ error: (any Error)?) {
+        guard isCapturingScreen else { return }
+        let name = screenSelection?.name ?? "the screen"
+        screenSelection = nil
+        showDemo()
+        if (error as? SCStreamError)?.code != .userStopped {
+            show(notice: "The capture of \(name) ended.")
+        }
+    }
+    #endif
+
     // MARK: Camera
 
     /// Asks for permission and streams from `device`, retrying until frames arrive.
@@ -353,6 +434,9 @@ final class AppModel {
         cameraTask?.cancel()
         cameraTask = nil
         cameraWarning = nil
+        #if os(macOS)
+        await screenCapture.stop()
+        #endif
         guard activeCamera != nil else { return }
         activeCamera = nil
         await capture.stop()

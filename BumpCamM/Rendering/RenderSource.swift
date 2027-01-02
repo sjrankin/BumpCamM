@@ -6,6 +6,8 @@ enum RenderSource {
     case still(MTLTexture)
     /// Live frames from a camera.
     case camera(FrameMailbox)
+    /// Live frames from a screen capture, which are never mirrored.
+    case screen(FrameMailbox)
     /// Frames from a playing video file.
     case video(VideoPlayback)
 }

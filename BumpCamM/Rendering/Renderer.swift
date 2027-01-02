@@ -137,6 +137,13 @@ final class Renderer: NSObject, MTKViewDelegate {
         needsPixellate = true
     }
 
+    /// Shows captured frames from `mailbox`. The previous picture stays until a frame arrives.
+    func show(screen mailbox: FrameMailbox) {
+        source = .screen(mailbox)
+        sourceIsCamera = false
+        needsPixellate = true
+    }
+
     /// Shows the frames of `video`. The previous picture stays until a frame arrives.
     func show(video: VideoPlayback) {
         source = .video(video)
@@ -171,7 +178,7 @@ final class Renderer: NSObject, MTKViewDelegate {
         camera.refit()
     }
 
-    /// Wraps the newest camera or video frame in a texture without copying it.
+    /// Wraps the newest live frame in a texture without copying it.
     private func takeLiveFrame() {
         let pixelBuffer: CVPixelBuffer?
         let isCamera: Bool
@@ -181,6 +188,9 @@ final class Renderer: NSObject, MTKViewDelegate {
         case .camera(let mailbox):
             pixelBuffer = mailbox.take()?.pixelBuffer
             isCamera = true
+        case .screen(let mailbox):
+            pixelBuffer = mailbox.take()?.pixelBuffer
+            isCamera = false
         case .video(let video):
             pixelBuffer = video.takeFrame()
             isCamera = false

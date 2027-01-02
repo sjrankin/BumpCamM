@@ -10,6 +10,12 @@ struct AppCommands: Commands {
                 model.chooseFile(of: [.image, .movie])
             }
             .keyboardShortcut("o")
+            #if os(macOS)
+            Button("Screen Capture…", systemImage: "macwindow.on.rectangle") {
+                model.chooseScreen()
+            }
+            .keyboardShortcut("c", modifiers: [.command, .shift])
+            #endif
         }
         CommandGroup(replacing: .saveItem) {
             Button("Save Image…", systemImage: "square.and.arrow.down") {

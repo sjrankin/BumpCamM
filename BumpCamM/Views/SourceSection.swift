@@ -16,6 +16,11 @@ struct SourceSection: View {
                     model.dismissNotice()
                 }
             }
+            #if os(macOS)
+            if model.isCapturingScreen {
+                ScreenCaptureControls(model: model)
+            }
+            #endif
             Toggle("Mirror camera", isOn: $model.settings.mirror)
             Toggle("Flip vertical", isOn: $model.settings.flipVertical)
             SaveImageButton(model: model)

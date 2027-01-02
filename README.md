@@ -21,6 +21,14 @@ The user interface for BumpCamM is very different from BumpCamG - BumpCamM makes
 4. BumpCamM adds a size option that changes the size of individual nodes depending on criteria selected by the user. So, if the user enables the option and selects "Brightness", bright (as per HSB) nodes will be enlarged (or reduced, depending on another setting).
 5. BumpCamM supports display of pictures/videos without any processing. I'm not sure if this is useful, but here it is.
 
+### Screen Capture (macOS only)
+Choose **Screen Capture…** from the Input menu or the File menu (Shift-Command-C), then pick
+another application's window, or a display, from the list. The first time, macOS asks you to
+allow screen recording; turn BumpCamM on in System Settings and reopen it. A display is shown
+without BumpCamM's own windows. The picture follows the window as it
+changes and is resized. **Show pointer** includes the mouse pointer. No audio is captured.
+A capture is not reopened at the next launch; choose it again.
+
 ### Targets
 The point of BumpCamM is to have an Apple-native version of BumpCamG. Therefore, this app will not work on anything other than macOS, iOS, and iPadOS (all version 27 or higher).
 

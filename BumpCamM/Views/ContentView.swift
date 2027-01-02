@@ -60,6 +60,11 @@ struct ContentView: View {
                 .presentationDetents([.fraction(0.3), .medium, .large])
                 .presentationBackgroundInteraction(.enabled)
         }
+        #if os(macOS)
+        .sheet(isPresented: $model.showsScreenChooser) {
+            ScreenChooserView(model: model)
+        }
+        #endif
         .preferredColorScheme(.dark)
         .onChange(of: scenePhase) {
             if scenePhase == .active {
