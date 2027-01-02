@@ -29,6 +29,11 @@ without BumpCamM's own windows. The picture follows the window as it
 changes and is resized. **Show pointer** includes the mouse pointer. No audio is captured.
 A capture is not reopened at the next launch; choose it again.
 
+Video of BumpCamM capturing the output of [Celebrate](https://github.com/sjrankin/Celebrate) and rendering in 3D blocks.
+
+https://github.com/user-attachments/assets/953bf0a6-af9b-434c-955b-f3fb8bdd1cbc
+
+
 ### Targets
 The point of BumpCamM is to have an Apple-native version of BumpCamG. Therefore, this app will not work on anything other than macOS, iOS, and iPadOS (all version 27 or higher).
 
